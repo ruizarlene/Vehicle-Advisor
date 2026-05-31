@@ -57,7 +57,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     email: user.email ?? null,
     loginMethod: user.loginMethod ?? null,
     lastSignedIn: user.lastSignedIn ?? new Date(),
-    role: user.role ?? (user.openId === ENV.ownerOpenId ? "admin" : null),
+    role: user.role ?? (user.openId === ENV.ownerOpenId ? "admin" : undefined),
   };
 
   if (!existing) {

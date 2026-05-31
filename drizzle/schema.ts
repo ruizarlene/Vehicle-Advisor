@@ -1,4 +1,11 @@
-import { int, pgEnum, pgTable, text, timestamp, varchar, numeric } from "drizzle-orm/pg-core";
+import { integer, pgEnum, pgTable, serial, text, timestamp, varchar, numeric } from "drizzle-orm/pg-core";
+
+const roleEnum = pgEnum("role", ["user", "admin"]);
+const titleTypeEnum = pgEnum("titleType", ["clean", "salvage", "rebuilt", "branded"]);
+const riskLevelEnum = pgEnum("riskLevel", ["low", "medium", "high"]);
+const analysisStatusEnum = pgEnum("analysisStatus", ["not_started", "analyzing", "completed", "failed"]);
+const logisticsPriorityColorEnum = pgEnum("logisticsPriorityColor", ["green", "yellow", "orange", "red"]);
+const recommendationEnum = pgEnum("recommendation", ["strong_buy", "buy", "caution", "avoid"]);
 
 /**
  * Core user table backing auth flow.
@@ -6,14 +13,14 @@ import { int, pgEnum, pgTable, text, timestamp, varchar, numeric } from "drizzle
  * Columns use camelCase to match both database fields and generated types.
  */
 export const users = pgTable("users", {
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: pgEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: roleEnum("role").default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
@@ -25,8 +32,8 @@ export type InsertUser = typeof users.$inferInsert;
  * El análisis Carfax ocurre en background, no bloquea la creación
  */
 export const vehicles = pgTable("vehicles", {
-  id: int("id").autoincrement().primaryKey(),
-  userId: int("userId").notNull(),
+  id: serial("id").primaryKey(),
+  userId: integer("userId").notNull(),
   vin: varchar("vin", { length: 50 }).notNull().unique(),
   year: varchar("year", { length: 4 }).notNull(),
   brand: varchar("brand", { length: 128 }).notNull(),
@@ -36,15 +43,13 @@ export const vehicles = pgTable("vehicles", {
   askingPrice: numeric("askingPrice", { precision: 12, scale: 2 }),
   marketPrice: numeric("marketPrice", { precision: 12, scale: 2 }), // Para lógica de salvage
   notes: text("notes"),
-  titleType: pgEnum("titleType", ["clean", "salvage", "rebuilt", "branded"]).default("clean"),
-  viabilityScore: int("viabilityScore"),
-  riskLevel: pgEnum("riskLevel", ["low", "medium", "high"]).default("low"),
-  resaleScore: int("resaleScore"),
+  titleType: titleTypeEnum("titleType").default("clean"),
+  viabilityScore: integer("viabilityScore"),
+  riskLevel: riskLevelEnum("riskLevel").default("low"),
+  resaleScore: integer("resaleScore"),
   carfaxPdfUrl: text("carfaxPdfUrl"),
   carfaxPdfKey: text("carfaxPdfKey"),
-  analysisStatus: pgEnum("analysisStatus", ["not_started", "analyzing", "completed", "failed"])
-    .default("not_started")
-    .notNull(),
+  analysisStatus: analysisStatusEnum("analysisStatus").default("not_started").notNull(),
   analysisError: text("analysisError"),
   // Campos de logística
   pickupZipcode: varchar("pickupZipcode", { length: 10 }),
@@ -53,10 +58,10 @@ export const vehicles = pgTable("vehicles", {
   deliveryZipcode: varchar("deliveryZipcode", { length: 10 }),
   deliveryCity: varchar("deliveryCity", { length: 128 }),
   deliveryState: varchar("deliveryState", { length: 2 }),
-  distanceMiles: int("distanceMiles"),
-  logisticsPriorityColor: pgEnum("logisticsPriorityColor", ["green", "yellow", "orange", "red"]),
+  distanceMiles: integer("distanceMiles"),
+  logisticsPriorityColor: logisticsPriorityColorEnum("logisticsPriorityColor"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
 export type Vehicle = typeof vehicles.$inferSelect;
@@ -66,11 +71,11 @@ export type InsertVehicle = typeof vehicles.$inferInsert;
  * Fotos de vehículos: hasta 5 por vehículo, opcionales
  */
 export const vehiclePhotos = pgTable("vehiclePhotos", {
-  id: int("id").autoincrement().primaryKey(),
-  vehicleId: int("vehicleId").notNull(),
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicleId").notNull(),
   photoUrl: text("photoUrl").notNull(),
   photoKey: text("photoKey").notNull(),
-  displayOrder: int("displayOrder").default(0),
+  displayOrder: integer("displayOrder").default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -82,10 +87,10 @@ export type InsertVehiclePhoto = typeof vehiclePhotos.$inferInsert;
  * Contiene datos extraídos del PDF y análisis de viabilidad
  */
 export const carfaxAnalyses = pgTable("carfaxAnalyses", {
-  id: int("id").autoincrement().primaryKey(),
-  vehicleId: int("vehicleId").notNull(),
-  viabilityScore: int("viabilityScore"),
-  recommendation: mysqlEnum("recommendation", ["strong_buy", "buy", "caution", "avoid"]),
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicleId").notNull(),
+  viabilityScore: integer("viabilityScore"),
+  recommendation: recommendationEnum("recommendation"),
   recommendationLabel: varchar("recommendationLabel", { length: 255 }),
   marketValueEstimate: varchar("marketValueEstimate", { length: 255 }),
   residualValueEstimate: varchar("residualValueEstimate", { length: 255 }),
@@ -99,7 +104,7 @@ export const carfaxAnalyses = pgTable("carfaxAnalyses", {
   riskFactorsJson: text("riskFactorsJson"),
   rawExtractedJson: text("rawExtractedJson"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
 export type CarfaxAnalysis = typeof carfaxAnalyses.$inferSelect;
@@ -109,13 +114,13 @@ export type InsertCarfaxAnalysis = typeof carfaxAnalyses.$inferInsert;
  * Daños detectados: galería de daños específicos por tipo
  */
 export const vehicleDamages = pgTable("vehicleDamages", {
-  id: int("id").autoincrement().primaryKey(),
-  vehicleId: int("vehicleId").notNull(),
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicleId").notNull(),
   type: varchar("type", { length: 128 }).notNull(), // bumper, door, fender, suspension, airbags, etc.
   photoUrl: text("photoUrl"),
   photoKey: text("photoKey"),
   description: text("description"),
-  displayOrder: int("displayOrder").default(0),
+  displayOrder: integer("displayOrder").default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -126,12 +131,12 @@ export type InsertVehicleDamage = typeof vehicleDamages.$inferInsert;
  * Piezas a reemplazar: lista de piezas recomendadas con links y costos
  */
 export const vehicleParts = pgTable("vehicleParts", {
-  id: int("id").autoincrement().primaryKey(),
-  vehicleId: int("vehicleId").notNull(),
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicleId").notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   link: text("link"),
   estimatedCost: numeric("estimatedCost", { precision: 10, scale: 2 }),
-  displayOrder: int("displayOrder").default(0),
+  displayOrder: integer("displayOrder").default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -142,21 +147,21 @@ export type InsertVehiclePart = typeof vehicleParts.$inferInsert;
  * Resumen Carfax: información visual del reporte Carfax
  */
 export const carfaxSummaries = pgTable("carfaxSummaries", {
-  id: int("id").autoincrement().primaryKey(),
-  vehicleId: int("vehicleId").notNull(),
-  cleanTitle: int("cleanTitle").default(0), // 0 = false, 1 = true
-  accidentsCount: int("accidentsCount"),
-  previousOwners: int("previousOwners"),
-  serviceHistory: int("serviceHistory").default(0),
-  airbags: int("airbags").default(0),
-  odometerIssues: int("odometerIssues").default(0),
-  structuralDamage: int("structuralDamage").default(0),
-  floodDamage: int("floodDamage").default(0),
-  totalLoss: int("totalLoss").default(0),
-  lemonHistory: int("lemonHistory").default(0),
-  recordCount: int("recordCount"),
+  id: serial("id").primaryKey(),
+  vehicleId: integer("vehicleId").notNull(),
+  cleanTitle: integer("cleanTitle").default(0), // 0 = false, 1 = true
+  accidentsCount: integer("accidentsCount"),
+  previousOwners: integer("previousOwners"),
+  serviceHistory: integer("serviceHistory").default(0),
+  airbags: integer("airbags").default(0),
+  odometerIssues: integer("odometerIssues").default(0),
+  structuralDamage: integer("structuralDamage").default(0),
+  floodDamage: integer("floodDamage").default(0),
+  totalLoss: integer("totalLoss").default(0),
+  lemonHistory: integer("lemonHistory").default(0),
+  recordCount: integer("recordCount"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
 export type CarfaxSummary = typeof carfaxSummaries.$inferSelect;

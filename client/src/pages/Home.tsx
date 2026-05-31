@@ -153,7 +153,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-slate-800 bg-[#0f1419]/50 py-8 mt-20">
         <div className="max-w-6xl mx-auto px-4 text-center text-slate-500 text-sm">
-          <p>Made with Manus • Vehicle Advisor AI</p>
+          <p>Vehicle Advisor AI • Supabase + PostgreSQL</p>
         </div>
       </footer>
     </div>

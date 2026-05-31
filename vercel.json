@@ -11,5 +11,13 @@
     "OAUTH_SERVER_URL": "@oauth_server_url",
     "VITE_APP_ID": "@vite_app_id",
     "VITE_OAUTH_PORTAL_URL": "@oauth_portal_url"
+  },
+  "experimentalServices": {
+    "web": {
+      "type": "web",
+      "entrypoint": ".",
+      "routePrefix": "/",
+      "framework": "vite"
+    }
   }
 }

@@ -84,7 +84,7 @@ Mínimo requerido en producción:
 - Datos de daño y piezas
 
 ✅ **Storage**
-- Presigned URLs para S3 (Forge)
+- Supabase Storage para uploads y descargas
 - Carga directa de archivos
 - Soporte máximo 50MB por archivo
 
@@ -136,10 +136,10 @@ npm run preview
 - Verifica que DATABASE_URL está correcto
 
 **❌ Fotos no se cargan**
-- Verifica BUILT_IN_FORGE_API_KEY
+- Verifica la configuración de Supabase Storage
 
 **❌ Análisis Carfax falla**
-- Verifica que BUILT_IN_FORGE_API_KEY tiene permisos
+- Verifica que OPENAI_API_KEY y SUPABASE_STORAGE_BUCKET están correctos
 
 ## Type Safety & Quality
 
@@ -155,4 +155,4 @@ npm run preview
 - Express sirve estos archivos automáticamente en `/*`
 - Las rutas API `/api/trpc` son interceptadas antes que el fallback SPA
 - El servidor soporta hot reload en desarrollo via Vite
-- Todas las imágenes se guardan en S3 via Manus Forge
+- Todas las imágenes se almacenan en Supabase Storage
